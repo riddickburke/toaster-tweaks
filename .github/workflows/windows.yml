@@ -13,6 +13,10 @@ on:
         required: false
         default: false
         type: boolean
+      release_tag:
+        description: Existing release tag to receive the built Windows archive (for example, v0.5.14)
+        required: false
+        type: string
   push:
     branches: [windows-build]
 permissions:
@@ -20,7 +24,7 @@ permissions:
 jobs:
   windows:
     # a release whose tag isn't vX.Y.Z (splitter-1 holds the voice splitter's model) is a file store, not a build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_tag == '') || startsWith(github.event.release.tag_name, 'v') || startsWith(inputs.release_tag, 'v')
     runs-on: windows-latest
     timeout-minutes: 30
     defaults:
@@ -74,7 +78,7 @@ jobs:
           $elapsed = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$env:BUILD_STARTED
           "Zip ready after $elapsed seconds of build time (excludes queue and checkout)." >> $env:GITHUB_STEP_SUMMARY
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag || '' }}
       - name: Start it, and a screenshot 25 s in
         run: |
           $app = Start-Process -FilePath "$pwd/dist/Toaster-win32-x64/Toaster.exe" -PassThru
@@ -108,7 +112,7 @@ jobs:
           if-no-files-found: warn
   release:
     needs: windows
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     runs-on: windows-latest
     timeout-minutes: 10
     permissions:
@@ -127,9 +131,9 @@ jobs:
           if (-not (Test-Path -LiteralPath $zip)) { throw "$zip is not in the build's artifact" }
           "ZIP=$zip" >> $env:GITHUB_ENV
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
       - name: Onto the release, then verify GitHub's digest
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         run: |
           gh release upload $env:RELEASE_TAG $env:ZIP --clobber
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -142,5 +146,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
           SHA: ${{ needs.windows.outputs.sha }}

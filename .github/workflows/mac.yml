@@ -9,6 +9,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to receive the built Mac archives (for example, v0.5.14)
+        required: false
+        type: string
   push:
     branches: [mac-build]
 permissions:
@@ -26,9 +31,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Verify release tag matches app version
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           test "$RELEASE_TAG" = "v$VERSION"
@@ -67,10 +73,13 @@ jobs:
             shot.png
           if-no-files-found: ignore
       - name: Onto the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" Toaster-*-mac-*.zip --clobber
-          gh api "repos/${{ github.repository }}/releases/tags/${{ github.event.release.tag_name }}" > release.json
+          gh release upload "$RELEASE_TAG" Toaster-*-mac-*.zip --clobber
+          gh api "repos/${{ github.repository }}/releases/tags/$RELEASE_TAG" > release.json
           node - <<'NODE'
           const { assets } = require('./release.json');
           const v = require('./package.json').version;
@@ -80,11 +89,9 @@ jobs:
             if (!/^sha256:[0-9a-f]{64}$/.test(asset?.digest || '')) throw new Error(`No GitHub SHA-256 digest for ${name}`);
           }
           NODE
-        env:
-          GH_TOKEN: ${{ github.token }}
   homebrew:
     needs: mac
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.release_tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -96,7 +103,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           VERSION="${TAG#v}"
