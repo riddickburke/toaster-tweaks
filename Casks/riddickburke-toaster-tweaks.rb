@@ -1,6 +1,6 @@
 cask "riddickburke-toaster-tweaks" do
-  version "0.5.14"
-  sha256 "227fcd075d587f3d9054a5f6f6b6fbf7608357f94617c7636d977240c6ed8f7f"
+  version "0.5.15"
+  sha256 "377f8db9e9572f34b9e48eed6750ac09c9b5dc6e792691b3aa893fb93cb38544"
 
   url "https://github.com/riddickburke/toaster-tweaks/releases/download/v#{version}/Toaster-#{version}-mac-universal.zip"
   name "Toaster Tweaks"
