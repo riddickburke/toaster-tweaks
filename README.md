@@ -80,7 +80,7 @@ After the first GitHub release finishes, install from Terminal:
 
 ```sh
 brew tap riddickburke/toaster-tweaks https://github.com/riddickburke/toaster-tweaks.git
-brew install --cask riddickburke-toaster-tweaks
+brew install --cask riddickburke/toaster-tweaks/riddickburke-toaster-tweaks
 ```
 
 The tap is this GitHub repository. New releases update the cask automatically. On first launch, macOS may ask you to confirm this community build.
@@ -97,7 +97,7 @@ open it: open **System Settings → Privacy & Security**, scroll down to Toaster
 record system audio: allow it. That's how Toaster hears what's playing; it doesn't record the screen, and the camera
 stays off until you press C.
 
-**Open it again after closing.** For the downloaded app, launch **Toaster** from Applications or Spotlight, or run `open -a Toaster` in Terminal. For the Homebrew install, launch **Toaster Tweaks** from Applications or Spotlight, or run `open -a "Toaster Tweaks"`. You do not need to run `npm start` after installing; that command is only for running the app from its source checkout.
+**Open it again after closing.** For the downloaded app, launch **Toaster** from Applications or Spotlight, or run `open -a Toaster` in Terminal. For the Homebrew install, open **Toaster Tweaks** from Applications or run `open "/Applications/Toaster Tweaks.app"`. You do not need to run `npm start` after installing; that command is only for running the app from its source checkout.
 
 Play some music: within a few seconds it finds the beat and starts typing.
 

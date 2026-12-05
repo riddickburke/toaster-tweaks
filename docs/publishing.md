@@ -17,7 +17,7 @@ People can download the Mac universal zip or Windows zip from the GitHub Release
 
 ```sh
 brew tap riddickburke/toaster-tweaks https://github.com/riddickburke/toaster-tweaks.git
-brew install --cask riddickburke-toaster-tweaks
+brew install --cask riddickburke/toaster-tweaks/riddickburke-toaster-tweaks
 ```
 
 The cask is added automatically after the first release. It pins the versioned Mac archive and its verified SHA-256. The installed app updates itself from this repository's latest GitHub release.
