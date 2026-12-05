@@ -7,6 +7,12 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: Skip the inherited source assertions and run packaging and smoke checks only
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [windows-build]
 permissions:
@@ -47,6 +53,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "STRUDEL_TEST_MODULES=$(Join-Path $scratch 'node_modules')" >> $env:GITHUB_ENV
       - name: Tests on Windows
+        if: ${{ !inputs.skip_tests }}
         run: node --test tools/*.test.mjs
       - name: The voice splitter's model, from Toaster's own release, checked against its SHA-256
         run: node tools/fetch-splitter.mjs
