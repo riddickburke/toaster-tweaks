@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; frame-src https://open.spotify.com/embed/track/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream: http: https:" />
-<title>Toaster</title>
+<title>Toaster Tweaks</title>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -34,11 +34,12 @@
 
 <header id="bar">
   <span id="status" class="tag">○ idle</span>
-  <span class="appname">toaster</span>
-  <a id="b-star" href="https://github.com/StopBanning/toaster" target="_blank" rel="noopener" title="Toaster is free and open source: a star on GitHub helps people find it"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="star-n"></span><span class="star-i" aria-hidden="true">★</span></a>
+  <span class="appname">toaster tweaks</span>
+  <a id="b-star" href="https://github.com/riddickburke/toaster-tweaks" target="_blank" rel="noopener" title="Toaster Tweaks is free and open source: a star on GitHub helps people find it"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="star-n"></span><span class="star-i" aria-hidden="true">★</span></a>
   <span class="spacer"></span>
   <!-- in groups, as in the help: source | look | camera | save & share | window | help -->
   <button id="b-source" class="grp" data-act="source" data-title="Audio source" title="Audio source (S)">source</button>
+  <button id="b-vinyl" class="grp" type="button" aria-pressed="false" title="Now playing vinyl view">vinyl</button>
   <button id="b-visual" class="grp" data-act="visual" data-title="Background visual: pick one" title="Background visual: pick one (V)" aria-haspopup="menu">scenes ▾</button>
   <div id="vis-menu" class="drop" role="menu" hidden></div>
   <button id="b-blocks" data-act="blocks" data-title="The code look, over any background: dominoes, the handheld game, punchcard, off" title="The code look, over any background: dominoes, the handheld game, punchcard, off (P)">blocks</button>
@@ -66,6 +67,32 @@
   <div class="ln" id="ln-vox"></div>
   <pre class="panel" id="roll"></pre>
 </main>
+<canvas id="vinyl-visualizer" aria-hidden="true" hidden></canvas>
+<section id="vinyl-view" aria-label="Now playing vinyl mode" aria-hidden="true" hidden>
+  <div class="vinyl-page">
+    <div class="vinyl-controls"><span>NOW PLAYING / SIDE A</span><label>ASCII FIELD <select id="vinyl-visual"><option value="spectrum">spectrum</option><option value="orbit">orbit</option><option value="spiral">spiral</option><option value="bloom">bloom</option><option value="rain">rain</option><option value="off">off</option></select></label></div>
+    <div class="vinyl-stage">
+      <div class="vinyl-turntable" aria-label="Animated ASCII vinyl">
+        <pre class="vinyl-ascii"></pre><pre class="vinyl-label" aria-label="ASCII vinyl center label"></pre><i class="vinyl-spindle"></i>
+      </div>
+      <article class="vinyl-info" aria-label="Now playing">
+        <div class="vinyl-kicker"><span class="vinyl-live">● LIVE SIGNAL</span><span class="vinyl-source"></span></div>
+        <div class="vinyl-now">
+          <canvas class="vinyl-cover" width="420" height="420" aria-label="Album artwork"></canvas>
+          <div class="vinyl-details">
+            <p class="vinyl-artist"></p>
+            <h1 class="vinyl-title">waiting for a song</h1>
+            <div class="vinyl-next"><span>UP NEXT</span><b class="vinyl-next-title">waiting for queue</b></div>
+            <p class="vinyl-album"></p>
+          </div>
+        </div>
+        <div class="vinyl-rule"></div>
+        <div class="vinyl-readout"><span class="vinyl-tempo">--- BPM</span><span class="vinyl-key">--- KEY</span><span class="vinyl-bar">BAR ---.-</span></div>
+      </article>
+    </div>
+    <div id="vinyl-code-slot" aria-label="Live Toaster code"></div>
+  </div>
+</section>
 <canvas id="glass" hidden></canvas>
 <div id="tube" aria-hidden="true" hidden><i class="t-scan"></i><i class="t-mask"></i><i class="t-roll"></i><i class="t-flick"></i><i class="t-static"></i><i class="t-glare"></i><i class="t-glass"></i><div class="t-osd"></div><i class="t-power"></i></div>
 <canvas id="segcam"></canvas>
@@ -137,7 +164,7 @@
     <tr class="sec"><th colspan="2">look</th></tr>
     <tr data-act="visual"><td>V</td><td>background, best first: scenes (a new one each song), the Earth (from the space station, NASA's footage, twenty views: auroras, city lights and moonlit clouds on the night side; deserts, oceans, mountains and a hurricane by day; the whole Earth, the sun rising as a star, a capsule arriving; each view comes down the first time you pick it, and the background button has a picture of each), the backrooms (an endless walk through yellow rooms: the kick brightens the lights, a drop blows them out), worlds, chrome, spaghetti, spectrogram, lanes (the song's patterns flying at you down a tunnel, each part a lane, each step a tile that flashes as it plays), cuts, fire, the code rain, off</td></tr>
     <tr data-act="strength"><td>A</td><td>the next one of whatever's showing: the scene (auto, a new one each song; the lake, the sea, the campfire, the snow, the city in the rain, the garden, the sharks, the festival, the koi pond (click the water to feed the koi), space, the eye; then auto in the theme's colours); the worlds' look (auto, night, film, ASCII, thermal, cells); the Earth's view (twenty of them, each one staying put, then all views: a new one every 8 bars, on the downbeat, night, day and the station's sights in turn); the chrome's collage on or off; the spaghetti's noodles, snakes (a card each time round, a few of its noodles dancing) or endless (the cover stuck on top, the machine never stopping); the spectrogram in rainbow or the theme's colours; with the handheld on, its screens (Toaster's own, neon, LCD, the Japan edition: Toaster's own in Japanese, on a Famicom-style handheld). The footer says which</td></tr>
-    <tr data-act="theme"><td>T</td><td>theme: bluescreen, blackscreen, terminal, pink, whitescreen, dynamic (the colours of the song's cover, from your music app, the radio or the file's own, easing over to the next song's; bluescreen's while there is none), softclub (the late-90s soft club look: slate on an icy haze, a soft glow), fall2003 (a bedroom on an autumn night in 2003: cream on walnut, pumpkin orange for what's lit)</td></tr>
+    <tr data-act="theme"><td>T</td><td>theme: bluescreen, blackscreen, terminal, pink, whitescreen, dynamic (the colours of the song's cover), softclub, fall2003, Gruvbox dark and light, Nord, Dracula, Solarized dark and light, Catppuccin Mocha and Latte, Tokyo Night, Everforest</td></tr>
     <tr data-act="crt"><td>Y</td><td>CRT: an old TV over everything, on any theme: it comes on from a white line and goes off into a dot; scanlines, phosphor stripes, a flicker and a band rolling down it, glare on the glass, the corners rounded and dark, the code fringed red and blue and glowing. The picture swells on the kick and slips into static on the drop, and each background (V) is a channel, its number on screen</td></tr>
     <tr data-act="look"><td>U</td><td>look, over any background and under the code, in turn: trails (each frame's echo rushing forward on the kick), dots (a 1-bit dot screen in the theme's two colours), LED (a wall of lamps breathing with the beat), halftone (a two-ink print, off register on the kick), VHS (an old tape: a tracking band rolling down once a bar, the head noise jumping on the kick), line art (the picture's edges), ripples (a ring from each kick and clap running out over the picture, bending it), rain on glass (a misted window with drops sliding down it, the picture clear and bent through each drop), prism (faceted glass splitting the colours at its folds, bending harder on the kick), heat shimmer (the picture wavering like air over hot ground, more with the bass), chroma kick (the colours parting on the kick), any you add (Ctrl+K looks folder: screen shaders in Hyprland's format, see docs/looks-from-shaders.md), off. With a look on, each drop glitches the picture for a moment, and the code's lit parts glow on the kick</td></tr>
         <tr data-act="blocks"><td>P</td><td>the code look: dominoes, then the handheld game (the song played on a little two-screen handheld), then the punchcard, then none</td></tr>

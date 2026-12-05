@@ -6,7 +6,7 @@
 // stream's address or anything heard), and of the errors only the type is kept, since a message can
 // hold a song's title or a path.
 
-export const ISSUE_BASE = 'https://github.com/StopBanning/toaster/issues/new';
+export const ISSUE_BASE = 'https://github.com/riddickburke/toaster-tweaks/issues/new';
 export const ISSUE_LIMIT = 7500; // characters in the whole link, well under what GitHub takes
 
 export function scrubPaths(text) {

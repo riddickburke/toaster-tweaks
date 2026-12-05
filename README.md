@@ -1,11 +1,11 @@
-# Toaster
+# Toaster Tweaks
 
-Toaster hears whatever is playing on your Mac or PC (Spotify, YouTube, anything) and writes it out as live
+Toaster Tweaks is a community fork of [Toaster](https://github.com/StopBanning/toaster). It keeps the live audio-to-Strudel visuals and adds a dedicated vinyl now-playing mode. It hears whatever is playing on your Mac or PC (Spotify, YouTube, anything) and writes it out as live
 [Strudel](https://strudel.cc) code in front of you: named lines typed into a blank window, lighting up as they play.
 Around the code, the song plays out as dominoes, little worlds, a handheld rhythm game, or your own webcam, worked with
 your hands. Toaster, as in Toaster Strudel.
 
-**[Try it in your browser](https://toaster.locust.lol)** · **[Download for Windows or Mac](../../releases/latest)**
+**[Try the original in your browser](https://toaster.locust.lol)** · **[Download Toaster Tweaks](https://github.com/riddickburke/toaster-tweaks/releases/latest)**
 
 ![Toaster hearing Daft Punk's "Around the World" from a blank window: the code types itself in as it finds the beat, the kick, the bass and the chords, over a planet that changes with the song](docs/hero-worlds.webp)
 
@@ -74,6 +74,19 @@ Keep your hands a little inside the edges of the picture: the tracker loses a ha
 
 Windows 10 or 11, or macOS 13 or later. A webcam is optional.
 
+### Install on macOS with Homebrew
+
+After the first GitHub release finishes, install from Terminal:
+
+```sh
+brew tap riddickburke/toaster-tweaks https://github.com/riddickburke/toaster-tweaks.git
+brew install --cask riddickburke-toaster-tweaks
+```
+
+The tap is this GitHub repository. New releases update the cask automatically. On first launch, macOS may ask you to confirm this community build.
+
+Maintainers: see [docs/publishing.md](docs/publishing.md) for the first release setup.
+
 **Windows.** Download `Toaster-<version>-win-x64.zip` from the [Releases](../../releases) page, unzip it anywhere and
 double-click `Toaster.exe`. The first time, Windows may say "Windows protected your PC" (the app isn't signed): click
 **More info**, then **Run anyway**. It starts listening straight away.
@@ -83,6 +96,8 @@ Apple silicon), unzip it and drag Toaster into Applications. It isn't signed by 
 open it: open **System Settings → Privacy & Security**, scroll down to Toaster and click **Open Anyway**. It asks to
 record system audio: allow it. That's how Toaster hears what's playing; it doesn't record the screen, and the camera
 stays off until you press C.
+
+**Open it again after closing.** For the downloaded app, launch **Toaster** from Applications or Spotlight, or run `open -a Toaster` in Terminal. For the Homebrew install, launch **Toaster Tweaks** from Applications or Spotlight, or run `open -a "Toaster Tweaks"`. You do not need to run `npm start` after installing; that command is only for running the app from its source checkout.
 
 Play some music: within a few seconds it finds the beat and starts typing.
 

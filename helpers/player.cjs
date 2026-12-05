@@ -50,13 +50,29 @@ function macNowPlaying() {
   const field = (app, extra) => `tell application "${app}" to return "${app}" & sep & (name of current track) & sep & (artist of current track) & sep & (player state as text) & sep & ${extra}`;
   return `set sep to (ASCII character 31)\n` +
     `if application "Spotify" is running then\n try\n ${field('Spotify', '(artwork url of current track)')}\n end try\nend if\n` +
-    `if application "Music" is running then\n try\n ${field('Music', '""')}\n end try\nend if\nreturn ""`;
+    `if application "Music" is running then\n try\n tell application "Music"\n` +
+    `set currentSong to current track\nset albumName to ""\ntry\nset albumName to album of currentSong\nend try\nset upcoming to ""\n` +
+    `try\nif shuffle enabled then\nset upcoming to "Shuffle on · queue order varies"\nelse\nset activeList to current playlist\nset currentIndex to index of currentSong\nif currentIndex < (count of tracks of activeList) then set upcoming to name of track (currentIndex + 1) of activeList\nend if\nend try\n` +
+    `return "Music" & sep & (name of currentSong) & sep & (artist of currentSong) & sep & (player state as text) & sep & "" & sep & albumName & sep & upcoming\n` +
+    `end tell\n end try\nend if\nreturn ""`;
 }
-// { app, title, artist, playing, cover } or null (neither running, or nothing in it); a paused player counts, so the card keeps the song.
+function macArtwork() {
+  return `if application "Music" is running then tell application "Music" to get data of artwork 1 of current track`;
+}
+function parseArtwork(output) {
+  const raw = String(output || '').trim();
+  const match = raw.match(/^«data (JPEG|PNGf|GIFf|TIFF)([0-9A-F\s]+)»$/i);
+  if (!match) return null;
+  const bytes = Buffer.from(match[2].replace(/\s/g, ''), 'hex');
+  if (!bytes.length) return null;
+  const mime = ({ JPEG: 'image/jpeg', PNGF: 'image/png', GIFF: 'image/gif', TIFF: 'image/tiff' })[match[1].toUpperCase()];
+  return `data:${mime};base64,${bytes.toString('base64')}`;
+}
+// { app, title, artist, playing, cover, album, nextTrack } or null (neither running, or nothing in it); a paused player counts, so the card keeps the song.
 function parseNowPlaying(output) {
   const f = String(output).replace(/\r?\n$/, '').split(NP_SEP);
   if (f.length < 5 || !f[1]) return null;
-  return { app: f[0], title: f[1], artist: f[2] || null, playing: /^playing$|kPSP/i.test(f[3]), cover: /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(f[4]) ? f[4] : null };
+  return { app: f[0], title: f[1], artist: f[2] || null, playing: /^playing$|kPSP/i.test(f[3]), cover: /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(f[4]) ? f[4] : null, album: f[5] || '', nextTrack: f[6] || '' };
 }
 
 // A pasted Spotify link, played in the Spotify app (the spotify section's first tier, which needs no sign-in). This is the one
@@ -83,7 +99,7 @@ const refused = (err) => /-1743|not authori[sz]ed/i.test(`${err?.stderr || ''} $
 // macOS's question the first time, which asks whether Toaster may control the player: killed meanwhile, it could ask again.
 function realRun(file, args) {
   return new Promise((resolve, reject) => {
-    execFile(file, args, { timeout: 15000, windowsHide: true, maxBuffer: 1 << 16 }, (err, stdout, stderr) => {
+    execFile(file, args, { timeout: 15000, windowsHide: true, maxBuffer: 4 << 20 }, (err, stdout, stderr) => {
       if (err) { err.stderr = String(stderr || ''); reject(err); } else resolve(String(stdout));
     });
   });
@@ -159,8 +175,12 @@ function createPlayerControl({ platform = process.platform, run = realRun, open 
     if (platform !== 'darwin') return null;
     try { return parseNowPlaying(await run(OSASCRIPT, ['-e', macNowPlaying()])); } catch { return null; }
   }
+  async function artwork() {
+    if (platform !== 'darwin') return null;
+    try { return parseArtwork(await run(OSASCRIPT, ['-e', macArtwork()])); } catch { return null; }
+  }
 
-  return { command, position, playLink, nowPlaying };
+  return { command, position, playLink, nowPlaying, artwork };
 }
 
-module.exports = { ACTIONS, MAC_PLAYERS, MEDIA_KEYS, LINK_URI, macCommand, macPosition, macPlayLink, parsePosition, macNowPlaying, parseNowPlaying, windowsArgs, realRun, dryRunner, createPlayerControl };
+module.exports = { ACTIONS, MAC_PLAYERS, MEDIA_KEYS, LINK_URI, macCommand, macPosition, macPlayLink, parsePosition, macNowPlaying, macArtwork, parseArtwork, parseNowPlaying, windowsArgs, realRun, dryRunner, createPlayerControl };

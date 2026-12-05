@@ -23,7 +23,7 @@ const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { spawn } = require('node:child_process');
 
-const REPO = 'StopBanning/toaster';
+const REPO = 'riddickburke/toaster-tweaks';
 const DOWNLOAD_HOSTS = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com']);
 function isDownloadURL(value) {
   try {

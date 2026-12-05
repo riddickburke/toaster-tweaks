@@ -19,7 +19,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const two = (n) => String(n).padStart(2, '0');
 const WIDE = '(min-width: 900px) and (min-aspect-ratio: 5/4)'; // a wide window: the panel at the left, the cover big at the right (style.css has the same)
 const COVER_COLS = 30, COVER_ROWS = 18, COVER_PX = 128; // a small cover: the grid of characters it is drawn in, and the picture they're drawn on
-const STATIONS_PAGE = 'https://github.com/StopBanning/toaster/blob/main/docs/radio-stations.md'; // (the few stations that publish their addresses)
+const STATIONS_PAGE = 'https://github.com/riddickburke/toaster-tweaks/blob/main/docs/radio-stations.md'; // (the few stations that publish their addresses)
 
 // host: key() the library's key as written; playing() what's playing: { id (changes with the song), track (the path of the library
 // track), radio (the station's address), title, artist, ms, stoppable }; live(); blocked() (a menu or a dialog is up); play(album,

@@ -12,7 +12,7 @@ function isAllowedIssueUrl(value) {
     const u = new URL(value);
     const templates = u.searchParams.getAll('template');
     const misread = templates.length === 1 && templates[0] === 'misread.yml';
-    return u.origin === 'https://github.com' && u.pathname === '/StopBanning/toaster/issues/new'
+    return u.origin === 'https://github.com' && u.pathname === '/riddickburke/toaster-tweaks/issues/new'
       && !u.username && !u.password && !u.hash
       && [...u.searchParams.keys()].every((k) => (misread ? MISREAD_KEYS.includes(k) : k === 'title' || k === 'body'));
   } catch {

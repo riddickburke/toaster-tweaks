@@ -50,6 +50,8 @@ import { makeDemo } from './demo.js';
 import { NEWS, newsSince } from './news.js';
 import { createControls } from './controls.js';
 import { createPlayerBar, readPlayerBar, readPlayerRec } from './player.js';
+import { createVinylView } from './vinyl-view.js';
+import { createVinylVisualizer } from './vinyl-visualizer.js';
 import { createPalette, actionCommands } from './palette.js';
 import { advanceHints, initialHints } from './firstrun.js';
 import { createBugReport, errorSummary } from './bug-report.js';
@@ -71,6 +73,7 @@ watch(glPool, HTMLCanvasElement.prototype);
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const vinylVisualizer = createVinylVisualizer($('vinyl-visualizer'));
 
 const VISUALS = ['spectrum', 'tunnel', 'spiral', 'pitchwheel', 'warp', 'cuts', 'worlds', 'chrome', 'spectrogram', 'scenery', 'rain', 'scope', 'fire', 'off', 'spaghetti', 'lanes', 'earth', 'backrooms'];
 // What V goes round, best first, and their names on screen. The rest of VISUALS (spectrum, tunnel, spiral, pitch wheel,
@@ -83,7 +86,7 @@ const visName = (v) => V_NAME[v] || v;
 const ON_VIS = ['tunnel', 'spiral', 'pitchwheel', 'cuts', 'fire']; // the backgrounds drawn on the #vis canvas
 const FIELD_VIS = ['spectrum', 'rain', 'scope']; // and the ones drawn as ASCII, on #field
 // (the last, dynamic, has no colours of its own: they're the song's cover's, see the dynamic theme below)
-const THEMES = ['bluescreen', 'blackscreen', 'terminal', 'pink', 'whitescreen', 'dynamic', 'softclub', 'fall2003']; // (kept by its place in this list: a new one goes last)
+const THEMES = ['bluescreen', 'blackscreen', 'terminal', 'pink', 'whitescreen', 'dynamic', 'softclub', 'fall2003', 'gruvbox', 'gruvbox-light', 'nord', 'dracula', 'solarized-dark', 'solarized-light', 'catppuccin-mocha', 'catppuccin-latte', 'tokyo-night', 'everforest']; // (kept by its place in this list: a new one goes last)
 const DROPS = ['xp takeover', 'y2k bug', 'blue screen', 'not responding', 'off'];
 // The camera's effects (K): none, just you over the visuals, slit-scan, datamosh, windows, glass,
 // dots, voxels.
@@ -205,7 +208,7 @@ const state = {
   source: null, label: '', node: null, stream: null, el: null, demo: null,
   winSong: null, winPausedAt: null, winKey: '', manual: null,
   radioSong: null, radioKey: '', // the radio's song, from the titles in its stream (see radioTitle)
-  visual: VISUALS.indexOf('scenery'), strength: 1, blocks: true, blockLook: 'dominoes', gameScreens: GAME_SCREENS[0], orb: false, theme: 0, drop: 0, info: false, vertical: false, glass: false, glassHands: false, glassPlates: true, chromeCollage: true,
+  visual: VISUALS.indexOf('scenery'), vinylVisual: 'spectrum', strength: 1, blocks: true, blockLook: 'dominoes', gameScreens: GAME_SCREENS[0], orb: false, theme: 0, drop: 0, info: false, vertical: false, glass: false, glassHands: false, glassPlates: true, chromeCollage: true,
   mini: false, // the mini player (W): a small window over everything else
   codeHidden: false, // Z: the code hidden, just the visuals (Toaster as a visualizer)
   stagedTypos: false, // optional theatrical typing mistakes, disabled in recordings
@@ -251,7 +254,7 @@ let col = { bg: [5, 29, 181], fg: [255, 255, 255], ink: [2, 11, 69] };
 
 // The look you picked (background and its strength, blocks, orb, card, glass, theme, drop effect)
 // is remembered between launches. The camera always starts off.
-const SAVED = ['handPoints', 'perfectCopy', 'stagedTypos', 'hintsDone', 'keys', 'codeHidden', 'beatHidden', 'crt', 'look', 'strength', 'blocks', 'blockLook', 'gameScreens', 'orb', 'card', 'cardV', 'cardBig', 'glass', 'glassHands', 'theme', 'drop', 'syncTrim', 'camFx', 'calm', 'updates', 'mirror', 'playerBar', 'playerRec', 'worldLook', 'chromeCollage', 'spectroTheme', 'sceneryTheme', 'sceneryScene', 'spaghettiKind', 'radio', 'seenVersion', 'userScenes', 'radioStations', 'spotifyLinks', 'queueRepeat', 'queueShuffle', 'libCover', 'queueResume', 'recentAlbums', 'glassPlates', 'earthClip', 'patternKick', 'earthTour', 'beatOut'];
+const SAVED = ['handPoints', 'perfectCopy', 'stagedTypos', 'hintsDone', 'keys', 'codeHidden', 'beatHidden', 'crt', 'look', 'strength', 'blocks', 'blockLook', 'gameScreens', 'orb', 'card', 'cardV', 'cardBig', 'glass', 'glassHands', 'theme', 'vinylVisual', 'drop', 'syncTrim', 'camFx', 'calm', 'updates', 'mirror', 'playerBar', 'playerRec', 'worldLook', 'chromeCollage', 'spectroTheme', 'sceneryTheme', 'sceneryScene', 'spaghettiKind', 'radio', 'seenVersion', 'userScenes', 'radioStations', 'spotifyLinks', 'queueRepeat', 'queueShuffle', 'libCover', 'queueResume', 'recentAlbums', 'glassPlates', 'earthClip', 'patternKick', 'earthTour', 'beatOut'];
 function sceneDomains() {
   return { visual: VISUALS, theme: THEMES, blockLook: BLOCK_LOOKS, gameScreens: GAME_SCREENS,
     sceneryScene: ['auto', ...scenery.scenes], blocks: true, vertical: true, orb: true, libCover: COVER_LOOKS,
@@ -280,6 +283,7 @@ function loadSettings() {
   state.strength = 1; state.glass = false;
   if (!['auto', 'night', 'film', 'ascii', 'thermal', 'cells'].includes(state.worldLook)) state.worldLook = 'auto'; // (worlds.js's looks)
   if (!(state.theme in THEMES)) state.theme = 0;
+  if (!['spectrum', 'orbit', 'spiral', 'bloom', 'rain', 'off'].includes(state.vinylVisual)) state.vinylVisual = 'spectrum';
   // the drop effect too (older versions saved its number, in a list without "not responding"); off till
   // it's set: the scenes take the drop themselves, and a takeover over them was clunky
   const dropName = typeof saved.dropName === 'string' ? saved.dropName : ['xp takeover', 'blue screen', 'off'][saved.drop];
@@ -885,7 +889,7 @@ function currentSong() {
 // app's icon: a browser playing a song hands Windows its own icon (Chrome's) until the song's
 // cover arrives, and an icon has see-through corners, which a cover (a JPEG, or a square PNG)
 // doesn't; till the cover comes, the card shows the camera or the sound.
-let artSrc = '', artImg = null;
+let artSrc = '', artImg = null, musicArt = null, musicArtKey = '', musicCoverAsked = '';
 function isIcon(im) {
   const c = document.createElement('canvas');
   c.width = c.height = 16;
@@ -921,7 +925,22 @@ function nowPlaying(info) {
     artImg = null;
     if (artSrc) { const im = new Image(); im.onload = () => { if (im.src === artSrc && !isIcon(im)) artImg = im; }; im.src = artSrc; }
   }
-  const song = info?.title ? { title: info.title, artist: info.artist || '', app: (info.app || '').replace(/\.exe$/i, '') } : null;
+  const song = info?.title ? { title: info.title, artist: info.artist || '', app: (info.app || '').replace(/\.exe$/i, ''), album: info.album || '', next: info.nextTrack || '' } : null;
+  const musicKey = song && /^(music|com\.apple\.music)$/i.test(song.app) ? `${song.artist}\u0000${song.title}` : '';
+  if (musicKey !== musicArtKey) { musicArtKey = musicKey; musicArt = null; musicCoverAsked = ''; }
+  // Music.app's Now Playing record sometimes omits its image. Use the same exact artist/title
+  // lookup already used for radio artwork, so the box and the record still get a real album cover.
+  if (musicKey && !info?.art && musicCoverAsked !== musicKey && window.nc?.radioCover) {
+    musicCoverAsked = musicKey;
+    window.nc.radioCover(song.artist, song.title).then((bytes) => {
+      if (!bytes || musicArtKey !== musicKey) return;
+      const url = URL.createObjectURL(new Blob([bytes]));
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); if (musicArtKey === musicKey) musicArt = im; };
+      im.onerror = () => URL.revokeObjectURL(url);
+      im.src = url;
+    }).catch(() => {});
+  }
   state.winSong = song;
   state.winPlaying = !!info?.playing;
   state.winPausedAt = song && !state.winPlaying ? (state.winPausedAt ?? nowSec()) : null;
@@ -988,7 +1007,7 @@ function radioTitle(el, song) {
 function songArt() {
   if (takeArt) return takeArt;
   if (state.source === 'file') return fileArt;
-  return state.manual ? null : state.source === 'system' ? (pausedButHeardElsewhere() ? null : artImg) : state.source === 'radio' ? radioArt : null;
+  return state.manual ? null : state.source === 'system' ? (pausedButHeardElsewhere() ? null : artImg || musicArt) : state.source === 'radio' ? radioArt : null;
 }
 
 // The kick's visuals. Once the beat is locked and the kick's line is written, they follow that line, step by step on
@@ -2007,6 +2026,10 @@ function renderRoll() {
 // fit whole is hidden till there's room again, the last ones first, as they come in the code. (Hidden, each keeps its
 // place: whether one fits doesn't change with it.)
 function fitRoll() {
+  if (document.body.classList.contains('vinyl-on')) {
+    for (const el of $('code').children) el.classList.remove('cut');
+    return;
+  }
   const foot = innerHeight - playerBar.reserved() + 1; // (the player bar, while it's up, covers the bottom)
   for (const el of $('code').children) { const r = el.getBoundingClientRect(); el.classList.toggle('cut', r.height > 0 && r.bottom > foot); }
 }
@@ -2048,11 +2071,52 @@ const playerBar = createPlayerBar({
     setRepeat: (mode) => flashStatus(setQueueRepeat(mode)),
   },
 });
+const vinylView = createVinylView({ root: $('vinyl-view'), button: $('b-vinyl') });
+vinylView.visualSelect.value = state.vinylVisual;
+$('vinyl-visual').addEventListener('change', () => {
+  state.vinylVisual = ['spectrum', 'orbit', 'spiral', 'bloom', 'rain', 'off'].includes(vinylView.visualSelect.value) ? vinylView.visualSelect.value : 'spectrum';
+  saveSettings();
+});
+let vinylPlayerTimer = null;
+function scheduleVinylPlayerHide() {
+  clearTimeout(vinylPlayerTimer);
+  if (document.body.classList.contains('vinyl-on')) {
+    vinylPlayerTimer = setTimeout(() => document.body.classList.add('vinyl-player-hidden'), 2400);
+  }
+}
+window.addEventListener('pointermove', (event) => {
+  if (!document.body.classList.contains('vinyl-on')) return;
+  if (event.clientY >= innerHeight - 76) {
+    clearTimeout(vinylPlayerTimer);
+    document.body.classList.remove('vinyl-player-hidden');
+  } else scheduleVinylPlayerHide();
+});
+window.addEventListener('keydown', () => {
+  if (!document.body.classList.contains('vinyl-on')) return;
+  document.body.classList.remove('vinyl-player-hidden');
+  scheduleVinylPlayerHide();
+});
+$('b-vinyl').addEventListener('click', () => {
+  const on = !document.body.classList.contains('vinyl-on');
+  document.body.classList.toggle('vinyl-on', on);
+  if (on) $('vinyl-code-slot').append($('code'));
+  else document.body.insertBefore($('code'), $('vinyl-view'));
+  $('vinyl-view').hidden = !on;
+  $('vinyl-view').setAttribute('aria-hidden', String(!on));
+  $('b-vinyl').setAttribute('aria-pressed', String(on));
+  if (on) { $('b-vinyl').blur(); scheduleVinylPlayerHide(); }
+  else { clearTimeout(vinylPlayerTimer); document.body.classList.remove('vinyl-player-hidden'); }
+});
 // on screen just now: on, and not put away by H or a recording (so it's worth asking Music where it is). The mini player has it too:
 // the library's (the cover, then the song and its buttons under it: style.css, body.mini.library-open), and over plain visuals one that
 // shows when the pointer is at the window's bottom edge (body.mini:not(.library-open) #player)
 const playerShowing = () => !document.hidden && !document.body.classList.contains('clean') && !(rec.mr && !state.playerRec);
 function updatePlayer(t) {
+  const q = liveQueue(), upcoming = q ? queueNext(q, queueSteps(false)) : null, nextQueued = upcoming?.tracks[upcoming.index]?.title || '';
+  const song = currentSong();
+  const levels = new Float32Array(32);
+  bands(eng, levels, 30, 16000, t);
+  vinylView.update({ song, source: state.label || '', art: songArt(), tempo: eng.tempo, key: eng.key ? `${NOTES[eng.key.root]} ${eng.key.mode}` : '', at: eng.placeAt(t), next: song?.next || nextQueued, playing: state.source === 'file' ? !!state.el && !state.el.paused : state.source === 'system' ? !!state.winPlaying : ['radio', 'demo'].includes(state.source), t, col, levels });
   if (!state.playerBar || WIDGET) return;
   playerBar.update({
     t, active: playerShowing(), source: state.source, stopped: state.stopped, label: state.label, song: currentSong(),
@@ -2575,6 +2639,7 @@ function drawFrame(t) {
   renderRoll();
   const mode = VISUALS[state.visual];
   if (FIELD_VIS.includes(mode)) field.draw(t, eng, mode, col, cam.on && state.ascii ? cam : null);
+  vinylVisualizer.draw(t, eng, document.body.classList.contains('vinyl-on') ? state.vinylVisual : 'off', col);
   // the camera as text goes over whichever background is picked (in place of the ASCII ones'
   // own text where you are, with the cut-out), so every background works with it
   // (with the windows effect, the windows show you as text instead: you're only in them)

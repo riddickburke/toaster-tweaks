@@ -9,7 +9,7 @@ const updates = require('./update.js');
 // The header's star button: the project's page, and its star count on GitHub, asked at most once every
 // ten minutes (null when it can't be had). (Kept out of update.js: a change there only shows at the next
 // update.)
-const REPO_PAGE = 'https://github.com/StopBanning/toaster';
+const REPO_PAGE = 'https://github.com/riddickburke/toaster-tweaks';
 // The Earth's views (V, renderer/earth.js): NASA's footage from the space station, 4-25 MB a clip, so not in the app.
 // Each comes down from the site the first time it's picked and is kept in the settings folder, so after that it
 // plays offline. Only these files, each checked against its SHA-256 (a damaged or changed one is fetched again).
@@ -93,7 +93,7 @@ let starsKept = null;
 async function repoStars() {
   if (starsKept && Date.now() - starsKept.at < 600000) return starsKept.n;
   const { net } = require('electron');
-  const res = await net.fetch('https://api.github.com/repos/StopBanning/toaster', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Toaster/${app.getVersion()}` } });
+  const res = await net.fetch('https://api.github.com/repos/riddickburke/toaster-tweaks', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Toaster/${app.getVersion()}` } });
   if (!res.ok) return null;
   const n = (await res.json()).stargazers_count;
   if (typeof n !== 'number') return null;
@@ -345,8 +345,10 @@ function ensureMacHelpers() {
   if (result.status !== 0) console.error(result.stderr || result.stdout || 'could not compile the mac helpers');
 }
 
+let musicDetails = null;
 function sendNowPlaying(reading) {
-  lastNowPlaying = reading;
+  const sameMusicSong = musicDetails && reading?.title === musicDetails.title && reading?.artist === musicDetails.artist && /^(music|com\.apple\.music)$/i.test(reading?.app || '');
+  lastNowPlaying = sameMusicSong ? { ...reading, album: musicDetails.album, nextTrack: musicDetails.nextTrack, art: musicDetails.art || reading.art } : reading;
   win?.webContents.send('nowplaying', lastNowPlaying);
   widget?.webContents.send('nowplaying', lastNowPlaying);
 }
@@ -359,17 +361,33 @@ async function askPlayers() {
   askTimer = null;
   if (quitting) return;
   try {
-    if (!helperReading?.title) {
+    const helperIsMusic = !!helperReading?.title && /^(music|com\.apple\.music)$/i.test(helperReading.app || '');
+    if (!helperReading?.title || helperIsMusic) {
       const np = await player().nowPlaying();
       if (np && np.cover && np.cover !== askedCover.url) {
         askedCover = { url: np.cover, art: null };
         askedCover.art = await spotifyCover(np.cover).catch(() => null);
       }
-      const reading = np ? { title: np.title, artist: np.artist, app: np.app, playing: np.playing, art: np.cover && np.cover === askedCover.url ? askedCover.art : null } : null;
-      const was = askedReading;
-      askedReading = reading;
-      if (reading && JSON.stringify(reading) !== JSON.stringify(was)) sendNowPlaying(reading);
-      else if (!reading && was) sendNowPlaying(helperReading || { title: null, artist: null, app: null, playing: false, art: null });
+      let reading = np ? { title: np.title, artist: np.artist, app: np.app, playing: np.playing, art: np.cover && np.cover === askedCover.url ? askedCover.art : null, album: np.album || '', nextTrack: np.nextTrack || '' } : null;
+      if (reading?.app === 'Music') {
+        const key = `${reading.artist || ''}\u0000${reading.title}`;
+        if (musicDetails?.key !== key) {
+          musicDetails = { key, title: reading.title, artist: reading.artist, album: reading.album, nextTrack: reading.nextTrack, art: await player().artwork() };
+        } else {
+          musicDetails = { ...musicDetails, album: reading.album, nextTrack: reading.nextTrack };
+        }
+        reading = { ...reading, art: musicDetails.art || reading.art };
+      }
+      if (helperIsMusic) {
+        if (reading?.app === 'Music' && reading.title === helperReading.title && (reading.artist || '') === (helperReading.artist || '')) {
+          sendNowPlaying(helperReading);
+        }
+      } else {
+        const was = askedReading;
+        askedReading = reading;
+        if (reading && JSON.stringify(reading) !== JSON.stringify(was)) sendNowPlaying(reading);
+        else if (!reading && was) sendNowPlaying(helperReading || { title: null, artist: null, app: null, playing: false, art: null });
+      }
     }
   } catch { /* the next try */ }
   askTimer = setTimeout(askPlayers, 2000);

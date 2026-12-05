@@ -202,7 +202,7 @@ test('the link is a new issue on Toaster\'s own page from the misread form, with
   const link = misreadLink(buildMisreadReport(FULL));
   const u = new URL(link.url);
   assert.equal(link.trimmed, false);
-  assert.equal(u.origin + u.pathname, 'https://github.com/StopBanning/toaster/issues/new');
+  assert.equal(u.origin + u.pathname, 'https://github.com/riddickburke/toaster-tweaks/issues/new');
   assert.ok(link.url.startsWith(ISSUE_BASE + '?'));
   assert.equal(u.searchParams.get('template'), 'misread.yml');
   assert.deepEqual([...u.searchParams.keys()], LINK_KEYS);
@@ -280,7 +280,7 @@ test('the link is under the limit, by characters and not by cutting an emoji in 
 
 test('the app opens the misread link and no other: not another form, host, path, parameter, a second template, a fragment or an oversized link', () => {
   assert.deepEqual(MISREAD_KEYS, LINK_KEYS, 'the app\'s list of the link\'s parameters and the page\'s are the same');
-  const base = 'https://github.com/StopBanning/toaster/issues/new';
+  const base = 'https://github.com/riddickburke/toaster-tweaks/issues/new';
   for (const url of [
     `${base}?template=misread.yml&title=T&song=S&time=1&source=file&version=1&read=r&browser=b`,
     `${base}?template=misread.yml`,
