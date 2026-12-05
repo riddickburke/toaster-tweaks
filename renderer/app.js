@@ -2097,15 +2097,31 @@ window.addEventListener('keydown', () => {
   scheduleVinylPlayerHide();
 });
 $('b-vinyl').addEventListener('click', () => {
-  const on = !document.body.classList.contains('vinyl-on');
+  setVinylMode(!document.body.classList.contains('vinyl-on'));
+});
+function setVinylMode(on) {
   document.body.classList.toggle('vinyl-on', on);
   if (on) $('vinyl-code-slot').append($('code'));
   else document.body.insertBefore($('code'), $('vinyl-view'));
   $('vinyl-view').hidden = !on;
   $('vinyl-view').setAttribute('aria-hidden', String(!on));
   $('b-vinyl').setAttribute('aria-pressed', String(on));
+  if (!on) document.body.classList.remove('zen-on');
+  $('b-vinyl-zen').setAttribute('aria-pressed', String(document.body.classList.contains('zen-on')));
+  $('b-vinyl-zen').textContent = document.body.classList.contains('zen-on') ? 'EXIT ZEN' : 'ZEN MODE';
+  $('.vinyl-mode-label').textContent = document.body.classList.contains('zen-on') ? 'ZEN / NOW PLAYING' : 'NOW PLAYING / SIDE A';
   if (on) { $('b-vinyl').blur(); scheduleVinylPlayerHide(); }
   else { clearTimeout(vinylPlayerTimer); document.body.classList.remove('vinyl-player-hidden'); }
+}
+$('b-vinyl-zen').addEventListener('click', () => {
+  const on = !document.body.classList.contains('zen-on');
+  if (on && !document.body.classList.contains('vinyl-on')) setVinylMode(true);
+  document.body.classList.toggle('zen-on', on);
+  $('b-vinyl-zen').setAttribute('aria-pressed', String(on));
+  $('b-vinyl-zen').textContent = on ? 'EXIT ZEN' : 'ZEN MODE';
+  $('.vinyl-mode-label').textContent = on ? 'ZEN / NOW PLAYING' : 'NOW PLAYING / SIDE A';
+  if (on) { clearTimeout(vinylPlayerTimer); document.body.classList.add('vinyl-player-hidden'); }
+  else scheduleVinylPlayerHide();
 });
 // on screen just now: on, and not put away by H or a recording (so it's worth asking Music where it is). The mini player has it too:
 // the library's (the cover, then the song and its buttons under it: style.css, body.mini.library-open), and over plain visuals one that
@@ -2116,7 +2132,7 @@ function updatePlayer(t) {
   const song = currentSong();
   const levels = new Float32Array(32);
   bands(eng, levels, 30, 16000, t);
-  vinylView.update({ song, source: state.label || '', art: songArt(), tempo: eng.tempo, key: eng.key ? `${NOTES[eng.key.root]} ${eng.key.mode}` : '', at: eng.placeAt(t), next: song?.next || nextQueued, playing: state.source === 'file' ? !!state.el && !state.el.paused : state.source === 'system' ? !!state.winPlaying : ['radio', 'demo'].includes(state.source), t, col, levels });
+  vinylView.update({ song, source: state.label || '', art: songArt(), tempo: eng.tempo, key: eng.key ? `${NOTES[eng.key.root]} ${eng.key.mode}` : '', at: eng.placeAt(t), next: song?.next || nextQueued, playing: state.source === 'file' ? !!state.el && !state.el.paused : state.source === 'system' ? !!state.winPlaying : ['radio', 'demo'].includes(state.source), t, col, levels, zen: document.body.classList.contains('zen-on') });
   if (!state.playerBar || WIDGET) return;
   playerBar.update({
     t, active: playerShowing(), source: state.source, stopped: state.stopped, label: state.label, song: currentSong(),
@@ -2639,7 +2655,7 @@ function drawFrame(t) {
   renderRoll();
   const mode = VISUALS[state.visual];
   if (FIELD_VIS.includes(mode)) field.draw(t, eng, mode, col, cam.on && state.ascii ? cam : null);
-  vinylVisualizer.draw(t, eng, document.body.classList.contains('vinyl-on') ? state.vinylVisual : 'off', col);
+  vinylVisualizer.draw(t, eng, document.body.classList.contains('vinyl-on') && !document.body.classList.contains('zen-on') ? state.vinylVisual : 'off', col);
   // the camera as text goes over whichever background is picked (in place of the ASCII ones'
   // own text where you are, with the cut-out), so every background works with it
   // (with the windows effect, the windows show you as text instead: you're only in them)

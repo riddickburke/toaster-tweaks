@@ -39,6 +39,7 @@ Lost? **?** lists every key, and **Ctrl+K** finds any command by name.
   the theme with a ✌️. [More below](#your-hands-in-the-picture).
 - **Visuals that move with the song.** Eleven little scenes that answer the drop, planets cut on the kick, the Earth in
   NASA's own footage from the space station, liquid chrome, the backrooms, dominoes, a handheld rhythm game and more.
+- **A dedicated vinyl view.** Click **vinyl** for the ASCII record and now-playing panel; choose a moving ASCII field behind it. **Zen Mode** hides the code and other interface, freezes the record, and clears the moving field.
 - **Remembers what it has heard.** The second play of a song locks faster, and it reads the songs in your music folder
   ahead.
 - **A library that draws your covers.** Press **G** for your music folder, Spotify, the radio and your saved scenes.

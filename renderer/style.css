@@ -292,15 +292,14 @@ body.card-on #sys { right: 348px; }
 #vinyl-view[hidden] { display: none !important; }
 .vinyl-page { width: min(1480px, 100%); margin: 0 auto; }
 .vinyl-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 0 14px; color: var(--dim); font-size: 11px; letter-spacing: .14em; }
+.vinyl-mode-actions { display: flex; align-items: center; gap: 10px; }
 .vinyl-controls label { display: flex; align-items: center; gap: 8px; }
 .vinyl-controls select { min-width: 120px; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--fg); border: 1px solid var(--dim); border-radius: 0; padding: 4px 8px; font: inherit; letter-spacing: .04em; }
+.vinyl-zen { background: transparent; color: var(--fg); border: 1px solid var(--dim); border-radius: 0; padding: 5px 9px; font: inherit; letter-spacing: .08em; cursor: pointer; }
+.vinyl-zen:hover, .vinyl-zen[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .vinyl-stage { display: grid; grid-template-columns: minmax(280px, .78fr) minmax(420px, 1.22fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(18px, 3vw, 40px); border: 1px solid var(--dim); background: color-mix(in srgb, var(--bg) 75%, transparent); box-shadow: 8px 8px 0 color-mix(in srgb, var(--fg) 10%, transparent); }
 .vinyl-turntable { position: relative; display: grid; place-items: center; width: min(100%, 550px); aspect-ratio: 1; justify-self: center; overflow: hidden; border: 0; border-radius: 50%; background: transparent; }
 .vinyl-ascii { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; margin: 0; overflow: hidden; color: color-mix(in srgb, var(--fg) 76%, transparent); font: 400 clamp(5px, .68vw, 10px)/1.04 var(--font); white-space: pre; text-align: center; }
-.vinyl-label { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 32%; aspect-ratio: 1; margin: 0; overflow: hidden; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 70%, transparent); color: var(--fg); font: 400 clamp(4px, .5vw, 7px)/1 var(--font); white-space: pre; text-align: center; }
-#vinyl-view.spinning .vinyl-label { animation: vinyl-label-spin 3.2s linear infinite; }
-@keyframes vinyl-label-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.vinyl-spindle { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--ink); }
 .vinyl-info { min-width: 0; padding: clamp(16px, 2.4vw, 34px); border: 1px solid var(--faint); background: color-mix(in srgb, var(--ink) 64%, transparent); }
 .vinyl-now { display: grid; grid-template-columns: minmax(160px, 42%) minmax(0, 1fr); align-items: center; gap: clamp(18px, 3vw, 40px); margin-top: clamp(18px, 3vw, 36px); }
 .vinyl-cover { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--dim); background: color-mix(in srgb, var(--bg) 80%, transparent); box-shadow: 5px 5px 0 color-mix(in srgb, var(--fg) 12%, transparent); }
@@ -322,9 +321,22 @@ body.vinyl-on #player { transition: opacity .25s ease, transform .3s ease; }
 body.vinyl-on #code { position: relative; height: auto; min-height: 0; overflow: visible; padding: 26px clamp(16px, 3vw, 40px) 42px; }
 body.vinyl-on #vinyl-code-slot { margin-top: 14px; border-top: 1px solid var(--faint); }
 body.vinyl-on #vinyl-view { display: block; }
+body.zen-on { overflow: hidden; }
+body.zen-on #bar, body.zen-on #code, body.zen-on #player, body.zen-on #strip, body.zen-on #w-back, body.zen-on #desk-back,
+body.zen-on #tube, body.zen-on #menu, body.zen-on #help, body.zen-on #vinyl-code-slot,
+body.zen-on > canvas:not(.vinyl-cover) { display: none !important; }
+body.zen-on #vinyl-view { inset: 0; display: grid; place-items: center; overflow: hidden; padding: clamp(14px, 4vw, 56px); background: var(--bg); }
+body.zen-on .vinyl-page { width: min(1480px, 100%); }
+body.zen-on .vinyl-controls { margin-bottom: clamp(10px, 2vh, 20px); }
+body.zen-on .vinyl-controls label { display: none; }
+body.zen-on .vinyl-stage { border-color: var(--faint); background: transparent; box-shadow: none; }
+body.zen-on .vinyl-turntable, body.zen-on .vinyl-ascii, body.zen-on .vinyl-info, body.zen-on .vinyl-cover { animation: none !important; transition: none !important; }
+body.zen-on .vinyl-ascii { opacity: .72; }
+body.zen-on *, body.zen-on *::before, body.zen-on *::after { scroll-behavior: auto !important; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   #vinyl-view { padding: 12px 12px 18px; }
   .vinyl-controls { margin-bottom: 10px; font-size: 9px; }
+  .vinyl-mode-actions { gap: 6px; }
   .vinyl-stage { grid-template-columns: 1fr; gap: 18px; padding: 12px; }
   .vinyl-turntable { width: min(66vw, 310px); }
   .vinyl-ascii { font-size: clamp(5px, 1.35vw, 7px); }
@@ -335,6 +347,8 @@ body.vinyl-on #vinyl-view { display: block; }
   .vinyl-album { margin-top: 6px; font-size: 11px; }
   .vinyl-next { margin-top: 12px; padding-top: 9px; }
   .vinyl-readout { font-size: 9px; gap: 10px; }
+  body.zen-on .vinyl-stage { gap: clamp(12px, 3vh, 24px); padding: 10px; }
+  body.zen-on .vinyl-turntable { width: min(38vh, 66vw, 310px); }
 }
 /* in the wide layout the card sits over the right of the code: the code stops short of it (long
    lines go on over more rows instead of running under it) */

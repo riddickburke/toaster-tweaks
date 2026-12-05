@@ -70,10 +70,10 @@
 <canvas id="vinyl-visualizer" aria-hidden="true" hidden></canvas>
 <section id="vinyl-view" aria-label="Now playing vinyl mode" aria-hidden="true" hidden>
   <div class="vinyl-page">
-    <div class="vinyl-controls"><span>NOW PLAYING / SIDE A</span><label>ASCII FIELD <select id="vinyl-visual"><option value="spectrum">spectrum</option><option value="orbit">orbit</option><option value="spiral">spiral</option><option value="bloom">bloom</option><option value="rain">rain</option><option value="off">off</option></select></label></div>
+    <div class="vinyl-controls"><span class="vinyl-mode-label">NOW PLAYING / SIDE A</span><div class="vinyl-mode-actions"><label>ASCII FIELD <select id="vinyl-visual"><option value="spectrum">spectrum</option><option value="orbit">orbit</option><option value="spiral">spiral</option><option value="bloom">bloom</option><option value="rain">rain</option><option value="off">off</option></select></label><button id="b-vinyl-zen" class="vinyl-zen" type="button" aria-pressed="false">ZEN MODE</button></div></div>
     <div class="vinyl-stage">
       <div class="vinyl-turntable" aria-label="Animated ASCII vinyl">
-        <pre class="vinyl-ascii"></pre><pre class="vinyl-label" aria-label="ASCII vinyl center label"></pre><i class="vinyl-spindle"></i>
+        <pre class="vinyl-ascii"></pre>
       </div>
       <article class="vinyl-info" aria-label="Now playing">
         <div class="vinyl-kicker"><span class="vinyl-live">● LIVE SIGNAL</span><span class="vinyl-source"></span></div>
