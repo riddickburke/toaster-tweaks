@@ -8,6 +8,7 @@ name: Mac build
 on:
   release:
     types: [published]
+  workflow_dispatch:
   push:
     branches: [mac-build]
 permissions:
@@ -15,7 +16,7 @@ permissions:
 jobs:
   mac:
     # a release whose tag isn't vX.Y.Z (splitter-1 holds the voice splitter's model) is a file store, not a build
-    if: github.event_name == 'push' || startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
